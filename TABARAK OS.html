@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TABARAK OS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-alabaster: #FBF8F6;
+      --bg-champagne: #F4ECE7;
+      --rosewood: #7C1D42;
+      --rosewood-light: #9D174D;
+      --champagne-gold: #B88B68;
+      --ink-dark: #1E1218;
+      --ink-muted: #664B57;
+      --glass-bg: rgba(255, 252, 250, 0.86);
+      --glass-border: rgba(184, 139, 104, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(235, 206, 218, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 88% 20%, rgba(230, 211, 194, 0.5) 0%, transparent 42%),
+        linear-gradient(180deg, #FBF8F6 0%, #F6EFEA 100%);
+      color: var(--ink-dark);
+      font-family: 'Plus Jakarta Sans', 'Tajawal', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', 'Tajawal', serif;
+    }
+
+    .font-arabic {
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    .os-window {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 55px rgba(30, 18, 24, 0.06), 0 2px 12px rgba(124, 29, 66, 0.03);
+      border-radius: 24px;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .os-window:hover {
+      box-shadow: 0 24px 64px rgba(30, 18, 24, 0.09);
+    }
+
+    .os-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(184, 139, 104, 0.25);
+      border-radius: 18px;
+      transition: all 0.25s ease;
+    }
+
+    .os-card:hover {
+      border-color: rgba(124, 29, 66, 0.42);
+      transform: translateY(-2px);
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #8E214B 0%, #631333 100%);
+      color: #FFFDFB;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 22px rgba(124, 29, 66, 0.22);
+    }
+
+    .btn-rose:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(124, 29, 66, 0.32);
+    }
+
+    .btn-pearl {
+      background: rgba(255, 253, 251, 0.95);
+      color: #631333;
+      border: 1px solid rgba(184, 139, 104, 0.4);
+      transition: all 0.22s ease;
+    }
+
+    .btn-pearl:hover {
+      background: #F9F1EC;
+      border-color: #8E214B;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes screenCrackShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+      40% { transform: translate(4px, -2px) rotate(0.6deg); }
+      60% { transform: translate(-3px, -2px) rotate(-0.4deg); }
+      80% { transform: translate(3px, 2px) rotate(0.4deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .shake-glitch {
+      animation: screenCrackShake 0.45s ease-in-out;
+    }
+
+    .crack-overlay {
+      background-image:
+        linear-gradient(115deg, transparent 48%, rgba(124, 29, 66, 0.42) 49.5%, transparent 51%),
+        linear-gradient(25deg, transparent 48%, rgba(184, 139, 104, 0.4) 49.5%, transparent 51%),
+        linear-gradient(72deg, transparent 49%, rgba(157, 23, 77, 0.35) 50%, transparent 51%);
+    }
+
+    .poem-word {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      display: inline-block;
+      margin-inline-end: 0.28em;
+    }
+
+    .poem-word.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .os-dock-item.active {
+      background: linear-gradient(135deg, #8E214B 0%, #631333 100%);
+      color: #FFFDFB;
+      box-shadow: 0 6px 16px rgba(124, 29, 66, 0.25);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F6EFEA; }
+    ::-webkit-scrollbar-thumb { background: #C79FA8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8E214B; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#EBD2DC] selection:text-[#3A0C1E]">
+
+  <canvas id="ambientCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- BOOT / WELCOME OVERLAY -->
+  <div id="bootOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-gradient-to-br from-[#FBF8F6] via-[#F5E9EE] to-[#EFE3DB] transition-opacity duration-700">
+    <div class="max-w-xl w-full os-window p-8 sm:p-12 text-center relative overflow-hidden">
+      <div class="mx-auto mb-6 w-20 h-20 rounded-full bg-[#FBF4F6] border border-[#D8B8A6] flex items-center justify-center animate-float">
+        <svg viewBox="0 0 64 64" class="w-10 h-10 text-[#7C1D42]" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="32" cy="32" r="20" stroke-dasharray="3 3" opacity="0.55" stroke="#B88B68"/>
+          <path d="M32 16l3.5 10.5L46 30l-10.5 3.5L32 44l-3.5-10.5L18 30l10.5-3.5z" fill="rgba(124,29,66,0.14)"/>
+        </svg>
+      </div>
+
+      <p class="text-xs uppercase tracking-[0.28em] text-[#9A6E50] font-semibold mb-3">TABARAK OS // EDITION 17.12</p>
+      <h1 class="text-2xl sm:text-3xl font-bold font-serif-editorial text-[#1E1218] leading-relaxed mb-3">
+        A quiet corner of the internet built just to make you smile today.
+      </h1>
+      <p class="text-xs sm:text-sm text-[#664B57] mb-8">
+        No noise, no stress—just art, music, and a few things I wanted you to know.
+      </p>
+
+      <button id="bootEnterBtn" class="btn-rose px-7 py-3.5 rounded-full text-sm sm:text-base font-medium cursor-pointer inline-flex items-center gap-2.5">
+        <span>Enter Tabarak OS</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+
+      <div id="bootDetectionBox" class="hidden mt-7 p-5 rounded-2xl bg-white/95 border border-[#D8B8A6] text-center">
+        <p class="text-xs uppercase tracking-widest text-[#9A6E50] font-semibold mb-1.5">SYSTEM INITIALIZED</p>
+        <p class="text-sm sm:text-base font-bold text-[#631333] mb-3">
+          Favorite person detected: Tabarak. Good energy level: 1000000%.
+        </p>
+        <div class="w-full h-2 bg-[#F4E6EC] rounded-full overflow-hidden">
+          <div id="bootProgressBar" class="h-full bg-gradient-to-r from-[#B88B68] to-[#7C1D42] w-0 transition-all duration-1000"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP OS MENU BAR -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-[#FFFDFB]/85 backdrop-blur-xl border-b border-[#E5D3C8]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8E214B] to-[#56112C] flex items-center justify-center text-[#FFFDFB] shrink-0 shadow-sm">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="flex items-center gap-2 truncate">
+          <span class="font-semibold text-sm tracking-wide text-[#1E1218] hidden sm:inline">TABARAK OS</span>
+          <button id="secretNameBtn" title="Tabarak" class="px-2.5 py-1 rounded-full bg-[#FBF4F6] hover:bg-[#F3E2E9] border border-[#DFC7BA] text-xs font-bold text-[#7C1D42] cursor-pointer transition">
+            Tabarak
+          </button>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1 bg-[#F7F0EC] p-1 rounded-full border border-[#E5D3C8]">
+        <button data-app-filter="all" class="os-dock-item active px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition" data-i18n="nav_all">All Apps</button>
+        <button data-app-filter="app-vibe" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Vibe & Peace</button>
+        <button data-app-filter="app-music" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Music & Mood</button>
+        <button data-app-filter="app-poetry" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Poetry & Art</button>
+        <button data-app-filter="app-universe" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Universe</button>
+        <button data-app-filter="app-vault" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Notes & Games</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center bg-[#F7F0EC] rounded-full p-0.5 border border-[#E5D3C8] text-[11px] font-semibold">
+          <button data-lang="en" class="lang-btn px-2.5 py-1 rounded-full bg-white text-[#7C1D42] shadow-sm cursor-pointer">EN</button>
+          <button data-lang="fr" class="lang-btn px-2.5 py-1 rounded-full text-[#664B57] hover:text-[#1E1218] cursor-pointer">FR</button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-[#F7F0EC] border border-[#E5D3C8] rounded-full px-2.5 py-1">
+          <button id="musicToggleBtn" class="text-[#7C1D42] hover:text-[#4A1026] cursor-pointer flex items-center gap-1 text-xs font-medium">
+            <i id="musicIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span id="musicTrackLabel" class="hidden sm:inline max-w-[130px] truncate">Chopin: Nocturne</span>
+          </button>
+          <button id="musicNextBtn" title="Next Classical Piece" class="text-[#9A6E50] hover:text-[#7C1D42] cursor-pointer p-0.5">
+            <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <span id="osClock" class="hidden md:inline text-xs font-medium text-[#664B57] tabular-nums">12:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE APP DOCK -->
+  <div class="lg:hidden fixed bottom-3 inset-x-3 z-40">
+    <div class="bg-[#FFFDFB]/95 backdrop-blur-xl border border-[#DFC7BA] rounded-2xl shadow-lg px-2 py-1.5 flex items-center justify-around gap-1 overflow-x-auto">
+      <button data-app-filter="all" class="os-dock-item active px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap cursor-pointer" data-i18n="nav_all">All</button>
+      <button data-app-filter="app-vibe" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Vibe</button>
+      <button data-app-filter="app-music" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Music</button>
+      <button data-app-filter="app-poetry" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Poetry</button>
+      <button data-app-filter="app-universe" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Universe</button>
+      <button data-app-filter="app-vault" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Notes</button>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-28 space-y-10">
+
+    <!-- HERO + 3 LIVE COUNTERS -->
+    <section class="os-window p-6 sm:p-10 relative overflow-hidden">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBF4F6] border border-[#DFC7BA] text-xs font-semibold text-[#7C1D42]">
+            <span class="w-2 h-2 rounded-full bg-[#8E214B] animate-pulse"></span>
+            <span>TABARAK OS // SINCE 16.03.2026 // BIRTHDAY 17.12</span>
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-bold font-serif-editorial text-[#1E1218] leading-tight" data-i18n="hero_title">
+            For Tabarak: A Place to Breathe, Smile, and Unwind
+          </h2>
+          <p class="text-sm sm:text-base text-[#664B57] leading-relaxed max-w-2xl" data-i18n="hero_subtitle">
+            Built with calm piano music, Amr Diab & Tamer Ashour moods, English poetry, minimalist art, and a small reminder that you never have to carry a bad day alone.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button id="heroStartMusicBtn" class="btn-rose px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+              <i data-lucide="music" class="w-4 h-4"></i>
+              <span data-i18n="btn_play_piano">Play Classical Piano</span>
+            </button>
+            <a href="#app-vibe" class="btn-pearl px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+              <span data-i18n="btn_mood_reset">Mood Reset & Truce</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3.5">
+          <div class="os-card p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#7C1D42]" data-i18n="together_label">Time Since We Met (16.03.2026)</span>
+              <i data-lucide="clock" class="w-4 h-4 text-[#B88B68]"></i>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="togD" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_days">Days</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="togH" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_hours">Hours</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="togM" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_mins">Mins</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="togS" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_secs">Secs</div></div>
+            </div>
+          </div>
+
+          <div class="os-card p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#7C1D42]" data-i18n="age_label">Live Age (Since Dec 17, 2009)</span>
+              <i data-lucide="sparkles" class="w-4 h-4 text-[#B88B68]"></i>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-[#F8F2EE] rounded-xl p-2"><div id="ageY" class="text-base font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#664B57]" data-i18n="unit_years">Years</div></div>
+              <div class="bg-[#F8F2EE] rounded-xl p-2"><div id="ageM" class="text-base font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#664B57]" data-i18n="unit_months">Months</div></div>
+              <div class="bg-[#F8F2EE] rounded-xl p-2"><div id="ageD" class="text-base font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#664B57]" data-i18n="unit_days">Days</div></div>
+              <div class="bg-[#F8F2EE] rounded-xl p-2"><div id="ageSec" class="text-base font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#664B57]" data-i18n="unit_secs">Secs</div></div>
+            </div>
+          </div>
+
+          <div class="os-card p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#7C1D42]" data-i18n="bday_label">Birthday Countdown (Dec 17)</span>
+              <i data-lucide="calendar-heart" class="w-4 h-4 text-[#B88B68]"></i>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="bdayD" class="text-base font-bold text-[#7C1D42] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_days">Days</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="bdayH" class="text-base font-bold text-[#7C1D42] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_hours">Hours</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="bdayMin" class="text-base font-bold text-[#7C1D42] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_mins">Mins</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="bdaySec" class="text-base font-bold text-[#7C1D42] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_secs">Secs</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 1: VIBE, COMFORT & PEACE OFFERING -->
+    <section id="app-vibe" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="sun" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Vibe & Peace</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app1_sub">Let go of what's bothering you, peace offering, and system stats</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_01 // CALM</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="os-card p-6 space-y-3">
+          <h4 class="font-bold text-[#1E1218]" data-i18n="worry_title">Leave Whatever Upset You Here</h4>
+          <p class="text-xs text-[#664B57]" data-i18n="worry_desc">If anything today drained your energy or made you upset, type it below and release it.</p>
+          <textarea id="worryInput" rows="2" placeholder="Write whatever is on your mind..." class="w-full p-3 rounded-xl border border-[#DFC7BA] bg-white text-xs focus:outline-none focus:border-[#7C1D42]"></textarea>
+          <div class="flex items-center gap-3">
+            <button id="releaseWorryBtn" class="btn-rose px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="worry_btn">Release & Reset</button>
+            <span id="worryFeedback" class="text-xs font-medium text-[#7C1D42] hidden">Gone. You deserve a lighter, calmer evening.</span>
+          </div>
+        </div>
+
+        <div class="os-card p-6 space-y-3">
+          <h4 class="font-bold text-[#1E1218]" data-i18n="truce_title">Official Truce & Peace Offering</h4>
+          <p class="text-xs text-[#664B57]" data-i18n="truce_desc">If I ever added to your stress even a little bit, I'm genuinely sorry. Are we cool?</p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button id="truceYesBtn" class="btn-rose px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="truce_yes">Okay, truce</button>
+            <button id="truceMaybeBtn" class="btn-pearl px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="truce_no">I need a little more convincing</button>
+          </div>
+          <div id="truceResult" class="hidden p-3 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-xs text-[#4A2535] leading-relaxed"></div>
+        </div>
+
+        <div id="beautyMeterCard" class="os-card p-6 relative overflow-hidden">
+          <div id="beautyCrackLayer" class="hidden crack-overlay absolute inset-0 pointer-events-none z-10"></div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-[#1E1218]" data-i18n="meter_title">Aura & Charm Meter</h4>
+            <span id="beautyPercentLabel" class="font-mono text-sm font-bold text-[#7C1D42]">100%</span>
+          </div>
+          <div class="w-full h-3.5 bg-[#F4E6EC] rounded-full overflow-hidden mb-4">
+            <div id="beautyBar" class="h-full bg-gradient-to-r from-[#B88B68] via-[#9D174D] to-[#631333] w-full transition-all duration-300"></div>
+          </div>
+          <div id="beautyErrorBox" class="hidden mb-4 p-3 rounded-xl bg-[#2A0E1A] text-[#FBE8EE] font-mono text-xs border border-[#9D174D]">
+            ERROR: Presence exceeds system capacity.
+          </div>
+          <button id="measureBeautyBtn" class="btn-rose px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="meter_btn">Scan Vibe</button>
+        </div>
+
+        <div class="os-card p-6">
+          <h4 class="font-bold text-[#1E1218] mb-2" data-i18n="quiz_title">Quick Check: Is This Really Tabarak?</h4>
+          <p class="text-xs text-[#664B57] mb-3" data-i18n="quiz_q">Pick what fits your mood right now:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+            <button class="quiz-tabarak-opt btn-pearl px-3.5 py-2.5 rounded-xl text-xs font-medium text-start cursor-pointer">Amr Diab & Late-Night Vibes</button>
+            <button class="quiz-tabarak-opt btn-pearl px-3.5 py-2.5 rounded-xl text-xs font-medium text-start cursor-pointer">Tamer Ashour & Quiet Thoughts</button>
+          </div>
+          <div id="tabarakQuizRes" class="hidden p-3 rounded-xl bg-[#FBF4F6] text-[#631333] text-xs font-bold border border-[#E5D3C8]">
+            Confirmed. Only Tabarak has taste like that.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2">
+        <div class="os-card p-4 text-center">
+          <div class="text-2xl font-bold text-[#7C1D42] font-serif-editorial">100%</div>
+          <div class="text-xs text-[#664B57] mt-1">Effort to Make You Smile</div>
+        </div>
+        <div class="os-card p-4 text-center">
+          <div class="text-xl font-bold text-[#7C1D42]">High</div>
+          <div class="text-xs text-[#664B57] mt-1">Replay Value of Our Talks</div>
+        </div>
+        <div class="os-card p-4 text-center">
+          <div class="text-xl font-bold text-[#631333]">Unmatched</div>
+          <div class="text-xs text-[#664B57] mt-1">Smile Impact</div>
+        </div>
+        <div class="os-card p-4 text-center">
+          <div class="text-2xl font-bold text-[#7C1D42] font-mono">0%</div>
+          <div class="text-xs text-[#664B57] mt-1">Chance of Replacing You</div>
+        </div>
+        <div class="os-card p-4 text-center col-span-2 sm:col-span-1">
+          <div class="text-lg font-bold text-[#9A6E50]">Always</div>
+          <div class="text-xs text-[#664B57] mt-1">On Your Side</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 2: MUSIC & MOOD -->
+    <section id="app-music" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="disc-3" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Music & Mood</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app2_sub">Amr Diab, Tamer Ashour, classic tracks, and random plans for today</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_02 // SOUNDTRACK</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <div id="amrBox" class="os-card p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9A6E50]">AMR DIAB // VIBE BOX</span>
+              <span class="text-[11px] text-[#7C1D42]" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="amrNote" class="font-serif-editorial text-xl italic text-[#1E1218] leading-relaxed mb-2">
+              "Tamally Maak — The kind of track that makes a quiet drive feel cinematic."
+            </p>
+          </div>
+          <div id="amrTrack" class="text-xs font-semibold text-[#7C1D42] pt-2 border-t border-[#EFE3DB]">Tamally Maak</div>
+        </div>
+
+        <div id="tamerBox" class="os-card p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9A6E50]">TAMER ASHOUR // MOOD BOX</span>
+              <span class="text-[11px] text-[#7C1D42]" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="tamerNote" class="font-serif-editorial text-xl italic text-[#1E1218] leading-relaxed mb-2">
+              "For the nights when you just want honest music and zero fake energy."
+            </p>
+          </div>
+          <div id="tamerTrack" class="text-xs font-semibold text-[#7C1D42] pt-2 border-t border-[#EFE3DB]">Haygeely Mawgoo3</div>
+        </div>
+      </div>
+
+      <div class="os-card p-6 bg-gradient-to-br from-white to-[#FBF4F6]/60">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h4 class="font-bold text-[#1E1218]" data-i18n="picker_title">What Should We Do Today?</h4>
+            <p class="text-xs text-[#664B57]" data-i18n="picker_desc">Click to pick a chill activity to reset your mood</p>
+          </div>
+          <button id="pickActivityBtn" class="btn-rose px-5 py-2.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 cursor-pointer self-start">
+            <i data-lucide="shuffle" class="w-4 h-4"></i>
+            <span data-i18n="picker_btn">Pick Random Plan</span>
+          </button>
+        </div>
+        <div id="activityDisplay" class="p-4 rounded-2xl bg-white border border-[#DFC7BA] text-sm font-medium text-[#1E1218] min-h-[58px] flex items-center justify-between gap-3">
+          <span id="activityText">Click the button to pick a vibe for today...</span>
+          <span id="activityTag" class="text-[11px] px-2.5 py-1 rounded-full bg-[#FBF4F6] text-[#7C1D42] font-semibold shrink-0">TODAY</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 3: ENGLISH POETRY, ART PRINTS & LONG ENGLISH TRIBUTE TO HER BEAUTY -->
+    <section id="app-poetry" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="feather" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Poetry & Fine Art</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app3_sub">English verse, classic songs, minimalist prints, and a letter about you</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_03 // ANTHOLOGY</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <div id="englishPoemBox" class="os-card p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9A6E50]">ENGLISH POETRY BOX</span>
+              <span class="text-[11px] text-[#7C1D42]" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="englishQuote" class="font-serif-editorial text-xl italic text-[#1E1218] leading-relaxed mb-2">
+              "She walks in beauty, like the night / Of cloudless climes and starry skies."
+            </p>
+          </div>
+          <div id="englishAuthor" class="text-xs font-semibold text-[#7C1D42] pt-2 border-t border-[#EFE3DB]">Lord Byron</div>
+        </div>
+
+        <div id="classicSongBox" class="os-card p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9A6E50]">CLASSIC ENGLISH SONGS</span>
+              <span class="text-[11px] text-[#7C1D42]" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="classicLyric" class="font-serif-editorial text-xl italic text-[#1E1218] leading-relaxed mb-2">
+              "Fly me to the moon, let me play among the stars."
+            </p>
+          </div>
+          <div id="classicSongTitle" class="text-xs font-semibold text-[#7C1D42] pt-2 border-t border-[#EFE3DB]">Frank Sinatra — Fly Me to the Moon</div>
+        </div>
+      </div>
+
+      <!-- Minimalist Art Prints -->
+      <div class="os-card p-6 bg-gradient-to-br from-white to-[#FBF4F6]/50">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#9A6E50]">ATELIER // MINIMALIST PRINTS</span>
+            <h4 class="font-bold text-[#1E1218] mt-0.5">Visual Notes for an Artist</h4>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-art="0" class="art-tab-btn btn-rose px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">I. December Light</button>
+            <button data-art="1" class="art-tab-btn btn-pearl px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">II. Quiet Horizon</button>
+            <button data-art="2" class="art-tab-btn btn-pearl px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">III. Nocturne</button>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-12 gap-5 items-center">
+          <div id="artCanvasFrame" class="md:col-span-5 h-48 rounded-2xl bg-[#FAF7F5] border border-[#DFC7BA] flex items-center justify-center p-4"></div>
+          <div class="md:col-span-7 space-y-2">
+            <h5 id="artTitle" class="font-serif-editorial text-2xl font-bold text-[#1E1218]">I. December Light</h5>
+            <p id="artPoemEn" class="font-serif-editorial italic text-base text-[#5B3748] leading-relaxed">"Some people make an ordinary day feel like a gallery worth walking through twice."</p>
+            <p id="artPoemFr" class="text-xs italic text-[#664B57]">« Certaines personnes transforment un jour ordinaire en une œuvre d'art. »</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Long English Letter Describing Her Beauty & Perfection -->
+      <div class="os-card p-6 sm:p-10 bg-gradient-to-b from-white to-[#F9F1EC]/70 border border-[#DFC7BA] space-y-4">
+        <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-3">
+          <span class="text-xs font-bold uppercase tracking-[0.22em] text-[#9A6E50]">NOTE // ON YOUR BEAUTY</span>
+          <span class="text-xs font-serif-editorial italic text-[#7C1D42]">For Tabarak</span>
+        </div>
+        <h4 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#1E1218]">
+          Effortless, Unrepeatable, Flawless
+        </h4>
+        <div class="font-serif-editorial text-base sm:text-lg text-[#3A222D] leading-[1.9] space-y-4">
+          <p>
+            There are people who look good in a photograph, and then there is you—someone who doesn't need good lighting, a curated angle, or a single filter to look extraordinary. Your beauty isn't loud or forced; it's the quiet, unmistakable kind that makes everything else in the room fade into the background the second you smile.
+          </p>
+          <p>
+            What makes you genuinely flawless isn't just how striking your eyes are, or the way your laugh catches people completely off guard—it's the harmony of everything about you. There isn't a single detail out of place: the warmth in your expression, the intelligence behind every look, the effortless grace in how you carry yourself even on days when you feel tired or overwhelmed.
+          </p>
+          <p>
+            If someone tried to paint a portrait of what perfection looks like in real life without exaggerating a single line, they would end up drawing you. You are naturally, undeniably captivating—the kind of beauty that stays in someone's mind long after a conversation ends, simply because there is nothing else quite like you.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 4: UNIVERSE, CINEMA & 30 LANGUAGES -->
+    <section id="app-universe" class="app-section os-window p-6 sm:p-8 space-y-8">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Universe</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app4_sub">Interactive star map, cinema feature, and 30 languages</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_04 // COSMOS</span>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden border border-[#DFC7BA] bg-[#160B12] text-white relative">
+        <canvas id="starMapCanvas" class="w-full h-80 sm:h-96 block cursor-pointer"></canvas>
+        <div class="p-5 sm:p-6 bg-gradient-to-t from-[#160B12] via-[#160B12]/90 to-transparent text-center space-y-2">
+          <div id="starTraitBox" class="inline-block px-4 py-1.5 rounded-full bg-[#B88B68]/20 border border-[#E6C7A8]/40 text-[#F3E2D4] text-xs font-semibold">
+            Click any glowing star in the night sky
+          </div>
+          <p class="font-serif-editorial text-lg sm:text-xl text-[#F7E8EE]">
+            "Some constellations aren't in the sky—they're in the way a person lights up a room."
+          </p>
+        </div>
+      </div>
+
+      <div class="os-card p-6 sm:p-8 bg-gradient-to-br from-[#1E1218] to-[#56112C] text-white border-[#B88B68]/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-4 mb-5">
+          <div>
+            <span class="text-[11px] tracking-[0.3em] uppercase text-[#E6C7A8] font-semibold">OFFICIAL SELECTION // PREMIERE</span>
+            <h4 class="text-2xl sm:text-3xl font-bold font-serif-editorial tracking-wide text-white mt-1">THE TABARAK EFFECT</h4>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#B88B68]/25 border border-[#E6C7A8]/40 text-xs font-semibold text-[#F7E8EE] self-start">10/10</span>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Starring</span><span class="font-bold">Tabarak</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Directed by</span><span class="font-bold">March 16, 2026</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Soundtrack</span><span class="font-bold">Amr Diab, Tamer Ashour & Chopin</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Genre</span><span class="font-bold">Artistic, Honest, Unforgettable</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Runtime</span><span class="font-bold">Every good conversation</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Rating</span><span class="font-bold">10/10, no debate</span></div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-[#1E1218]">"You Are Extraordinary" in 30 Languages</h4>
+            <p class="text-xs text-[#664B57]">A small reminder in thirty languages</p>
+          </div>
+          <input id="langSearchInput" type="text" placeholder="Search language..." class="px-3.5 py-2 rounded-xl border border-[#DFC7BA] bg-white text-xs w-full sm:w-56 focus:outline-none focus:border-[#7C1D42]" />
+        </div>
+        <div id="thirtyLangGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- APP 5: NOTES, ENVELOPES & MINI-GAMES -->
+    <section id="app-vault" class="app-section os-window p-6 sm:p-8 space-y-8">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="mail-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Notes & Games</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app5_sub">Encouraging envelopes, personal note, forbidden button, and mini-games</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_05 // VAULT</span>
+      </div>
+
+      <div class="os-card p-6 sm:p-8 border-2 border-[#C79FA8] bg-gradient-to-br from-white to-[#FBF4F6] text-center space-y-3">
+        <span class="text-[10px] tracking-[0.28em] uppercase text-[#9A6E50] font-bold">A PERSONAL NOTE</span>
+        <p class="font-arabic text-lg sm:text-2xl font-bold text-[#631333] leading-relaxed" dir="rtl">
+          متبعديش تاني يا فنانة بحب وقتنا سوا انت غالية عليا و انا مش عايز اخسرك
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-5">
+        <div class="os-card p-6 flex flex-col justify-between">
+          <div>
+            <h4 class="font-bold text-[#1E1218] mb-2">Comfort Envelopes</h4>
+            <p class="text-xs text-[#664B57] mb-4">Open an envelope whenever a day feels heavy:</p>
+            <div id="envelopePaper" class="p-4 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-xs sm:text-sm font-medium text-[#1E1218] min-h-[84px] flex items-center justify-center text-center leading-relaxed mb-4">
+              Click below to open an envelope...
+            </div>
+          </div>
+          <button id="openEnvelopeBtn" class="btn-rose px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer w-full">Open New Envelope</button>
+        </div>
+
+        <div class="os-card p-6 border border-[#DFC7BA] flex flex-col justify-between text-center">
+          <div>
+            <div class="text-[10px] tracking-[0.25em] uppercase text-[#9A6E50] font-bold mb-2">OFFICIAL RECOGNITION</div>
+            <h4 class="font-serif-editorial text-xl font-bold text-[#1E1218] mb-2">Certified Artist</h4>
+            <p class="text-xs text-[#664B57] leading-relaxed">
+              Tabarak is officially certified as someone whose presence makes ordinary conversations worth remembering.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#EFE3DB] flex items-center justify-between text-[11px] text-[#7C1D42]">
+            <span>Since 16.03.2026</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#FBF4F6] font-bold">VERIFIED</span>
+          </div>
+        </div>
+
+        <div class="os-card p-6 flex flex-col justify-between text-center">
+          <div>
+            <h4 class="font-bold text-[#1E1218] mb-2">Do Not Press</h4>
+            <p class="text-xs text-[#664B57] mb-4">System rule: strictly off-limits.</p>
+          </div>
+          <div class="space-y-3">
+            <button id="forbiddenBtn" class="w-full py-3 rounded-xl bg-[#56112C] hover:bg-[#7C1D42] text-white text-xs font-bold tracking-wide cursor-pointer transition shadow-md">
+              Forbidden Button
+            </button>
+            <div id="forbiddenMsg" class="hidden p-3 rounded-xl bg-[#FBF4F6] text-[#631333] text-xs font-semibold border border-[#E5D3C8]">
+              I said don't press it — but since it's you, you get a pass.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="os-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h5 class="font-bold text-[#1E1218] text-sm">Catch the Stars</h5>
+              <p class="text-[11px] text-[#664B57]">Tap floating stars to clear your head</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-[#7C1D42]">Score: <span id="heartScore" class="font-mono">0</span></span>
+              <button id="startHeartsGameBtn" class="btn-rose px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Start</button>
+            </div>
+          </div>
+          <canvas id="heartsGameCanvas" class="w-full h-52 rounded-xl bg-gradient-to-b from-[#FBF4F6] to-white border border-[#DFC7BA] cursor-crosshair block"></canvas>
+        </div>
+
+        <div class="space-y-5">
+          <div class="os-card p-5">
+            <h5 class="font-bold text-[#1E1218] text-sm mb-1">Choose a Box</h5>
+            <p class="text-[11px] text-[#664B57] mb-3">Open all 3 boxes for a small boost:</p>
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <button data-gift="0" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 1</button>
+              <button data-gift="1" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 2</button>
+              <button data-gift="2" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 3</button>
+            </div>
+            <div id="giftMessageBox" class="p-3 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-xs font-medium text-[#1E1218] min-h-[44px] flex items-center">
+              Select any box to open...
+            </div>
+          </div>
+
+          <div class="os-card p-5">
+            <h5 class="font-bold text-[#1E1218] text-sm mb-1">Who Wins Today?</h5>
+            <p class="text-[11px] text-[#664B57] mb-3">Pick the rightful winner:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+              <button data-beauty-choice="bad-day" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">Bad Mood</button>
+              <button data-beauty-choice="stress" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">Stress</button>
+              <button data-beauty-choice="overthinking" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">Overthinking</button>
+              <button data-beauty-choice="tabarak" class="beauty-guess-btn btn-rose py-2 rounded-xl text-xs font-semibold cursor-pointer">Tabarak</button>
+            </div>
+            <div id="beautyGuessResult" class="text-xs font-semibold text-[#7C1D42] min-h-[20px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINALE -->
+    <section class="os-window p-6 sm:p-10 text-center space-y-5">
+      <h3 class="text-xl sm:text-2xl font-bold text-[#1E1218]">One last thing before you go...</h3>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="lastSurpriseBtn" class="btn-rose px-8 py-3.5 rounded-full text-sm sm:text-base font-bold cursor-pointer inline-flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Open Final Surprise</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: SECRET 7-CLICK MESSAGE -->
+  <div id="secret7Modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="os-window max-w-md w-full p-7 text-center space-y-4 bg-white">
+      <div class="text-xs uppercase tracking-widest text-[#9A6E50] font-bold">SECRET UNLOCKED // 7X</div>
+      <h4 class="text-xl font-bold text-[#1E1218]">A Quiet Note for Tabarak</h4>
+      <p class="text-sm text-[#664B57] leading-relaxed">
+        Whatever is weighing on you right now will pass. I'm genuinely glad we met back in March, and I'm always rooting for you.
+      </p>
+      <button id="closeSecret7Btn" class="btn-rose px-6 py-2 rounded-full text-xs font-semibold cursor-pointer">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL: 30-SECOND IDLE ROSE -->
+  <div id="idleRoseModal" class="hidden fixed bottom-20 right-5 z-50 max-w-xs os-window p-4 bg-white/95 border-[#DFC7BA] shadow-xl">
+    <div class="flex items-center gap-3">
+      <svg viewBox="0 0 48 48" class="w-10 h-10 text-[#7C1D42] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M24 22c-5 0-8-4-8-8 0-3 2-6 8-8 6 2 8 5 8 8 0 4-3 8-8 8z" fill="rgba(124,29,66,0.16)"/>
+        <path d="M24 22v18M24 32c-4 0-7-2-8-5M24 35c4 0 7-2 8-5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <p class="text-xs font-bold text-[#1E1218]">Still here? Here is a rose for you.</p>
+        <button id="closeIdleRoseBtn" class="text-[11px] text-[#7C1D42] underline mt-1 cursor-pointer">Thank you</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FINAL SURPRISE (GRADUAL ARABIC POEM + MUSIC) -->
+  <div id="lastSurpriseModal" class="hidden fixed inset-0 z-50 bg-[#160B12]/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-2xl w-full bg-[#FBF8F6] rounded-3xl p-6 sm:p-10 border border-[#DFC7BA] shadow-2xl my-8 space-y-5 text-center">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-widest text-[#9A6E50] font-bold">FINAL SURPRISE // FOR TABARAK</span>
+        <button id="closeLastSurpriseBtn" class="text-[#7C1D42] hover:text-[#1E1218] cursor-pointer p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="gradualPoemContainer" class="font-arabic text-sm sm:text-base text-[#1E1218] leading-[2.1] text-right max-h-[55vh] overflow-y-auto px-2" dir="rtl"></div>
+      <p class="font-arabic text-sm text-[#7C1D42] font-bold pt-3 border-t border-[#E5D3C8]" dir="rtl">
+        متبعديش تاني يا فنانة بحب وقتنا سوا انت غالية عليا و انا مش عايز اخسرك
+      </p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // 1. Ambient Canvas
+      const ambCanvas = document.getElementById('ambientCanvas');
+      const ambCtx = ambCanvas.getContext('2d');
+      let petals = [];
+      function resizeAmbient() {
+        ambCanvas.width = window.innerWidth;
+        ambCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeAmbient);
+      resizeAmbient();
+
+      for (let i = 0; i < 34; i++) {
+        petals.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 2 + Math.random() * 3.5,
+          vx: -0.35 + Math.random() * 0.7,
+          vy: 0.35 + Math.random() * 0.8,
+          alpha: 0.18 + Math.random() * 0.32,
+          isGold: Math.random() > 0.5
+        });
+      }
+      function animateAmbient() {
+        ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
+        petals.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y > ambCanvas.height) { p.y = -10; p.x = Math.random() * ambCanvas.width; }
+          if (p.x > ambCanvas.width) p.x = 0;
+          if (p.x < 0) p.x = ambCanvas.width;
+          ambCtx.beginPath();
+          ambCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ambCtx.fillStyle = p.isGold ? `rgba(184, 139, 104, ${p.alpha})` : `rgba(142, 33, 75, ${p.alpha * 0.75})`;
+          ambCtx.fill();
+        });
+        requestAnimationFrame(animateAmbient);
+      }
+      animateAmbient();
+
+      // 2. Boot Screen
+      const bootOverlay = document.getElementById('bootOverlay');
+      const bootEnterBtn = document.getElementById('bootEnterBtn');
+      const bootDetectionBox = document.getElementById('bootDetectionBox');
+      const bootProgressBar = document.getElementById('bootProgressBar');
+
+      bootEnterBtn.addEventListener('click', () => {
+        bootEnterBtn.disabled = true;
+        bootDetectionBox.classList.remove('hidden');
+        setTimeout(() => { bootProgressBar.style.width = '100%'; }, 60);
+        if (window.confetti) {
+          confetti({ particleCount: 65, spread: 60, origin: { y: 0.6 }, colors: ['#8E214B', '#B88B68', '#FFFFFF', '#EBD2DC'] });
+        }
+        setTimeout(() => {
+          bootOverlay.style.opacity = '0';
+          setTimeout(() => bootOverlay.classList.add('hidden'), 650);
+        }, 1600);
+      });
+
+      // 3. Polyphonic Classical Piano Engine
+      const classicalPieces = [
+        {
+          name: 'Chopin: Nocturne Op. 9 No. 2',
+          events: [
+            [['Bb4'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 0.9, 0.55],
+            [['G5'], ['Eb3', 'Bb3', 'Eb4'], 1.4, 0.72],
+            [['F5'], ['Bb2', 'D3', 'Ab3'], 0.45, 0.58],
+            [['G5'], ['Eb3', 'Bb3'], 0.45, 0.62],
+            [['F5'], ['D3', 'Ab3'], 0.45, 0.56],
+            [['Eb5'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 0.95, 0.65],
+            [['Bb4'], ['Eb3', 'G3', 'Bb3'], 0.5, 0.52],
+            [['C5'], ['C3', 'G3', 'Eb4'], 0.85, 0.60],
+            [['Eb5'], ['Ab2', 'Eb3', 'Ab3', 'C4'], 0.9, 0.64],
+            [['C5'], ['F2', 'C3', 'Ab3'], 1.35, 0.58],
+            [['Bb4'], ['Bb2', 'F3', 'Ab3', 'D4'], 0.9, 0.54],
+            [['Ab5'], ['Eb2', 'Bb2', 'G3', 'Eb4'], 1.35, 0.74],
+            [['G5'], ['Eb3', 'Bb3'], 0.45, 0.62],
+            [['F5'], ['Bb2', 'F3', 'Ab3'], 0.45, 0.58],
+            [['G5'], ['Eb3', 'Bb3'], 0.85, 0.66],
+            [['Eb5'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 1.5, 0.60]
+          ]
+        },
+        {
+          name: 'Beethoven: Moonlight Sonata',
+          events: [
+            [[], ['C#2', 'G#2', 'C#3'], 0.55, 0.42],
+            [['G#3'], ['C#3', 'E3'], 0.55, 0.46],
+            [['C#4'], ['E3'], 0.55, 0.48],
+            [['G#3'], ['C#3'], 0.55, 0.44],
+            [['C#4'], ['E3'], 0.55, 0.48],
+            [['E4'], ['G#2', 'C#3'], 0.55, 0.50],
+            [['G#4'], ['B2', 'G#3', 'D#4'], 1.1, 0.62],
+            [['G#4'], ['B2', 'F#3', 'D#4'], 0.6, 0.58],
+            [['G#4'], ['A2', 'E3', 'C#4'], 1.1, 0.60],
+            [['A4'], ['F#2', 'C#3', 'A3'], 0.9, 0.64],
+            [['G#4'], ['G#2', 'C#3', 'E3'], 1.2, 0.58],
+            [['F#4'], ['G#2', 'B#2', 'D#3'], 1.1, 0.54],
+            [['E4'], ['C#2', 'G#2', 'C#3'], 1.5, 0.56]
+          ]
+        },
+        {
+          name: 'Debussy: Clair de Lune',
+          events: [
+            [['F5', 'Ab5'], ['Db3', 'Ab3'], 1.2, 0.56],
+            [['Db5', 'F5'], ['F3', 'Ab3'], 1.0, 0.52],
+            [['Eb5', 'Gb5'], ['Gb3', 'Bb3'], 0.9, 0.58],
+            [['Db5', 'F5'], ['F3', 'Ab3'], 0.9, 0.50],
+            [['C5', 'Eb5'], ['Ab2', 'Eb3', 'Ab3'], 1.1, 0.54],
+            [['Db5', 'F5'], ['Bb2', 'F3', 'Bb3'], 1.0, 0.58],
+            [['C5', 'Eb5'], ['Ab2', 'Eb3'], 0.85, 0.50],
+            [['Bb4', 'Db5'], ['Gb2', 'Db3', 'Gb3'], 1.4, 0.52]
+          ]
+        }
+      ];
+
+      let currentTrackIdx = 0;
+      let isPlaying = false;
+      let rhSynth = null;
+      let lhSynth = null;
+      let seqTimer = null;
+      let noteStep = 0;
+
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicNextBtn = document.getElementById('musicNextBtn');
+      const musicTrackLabel = document.getElementById('musicTrackLabel');
+      const heroStartMusicBtn = document.getElementById('heroStartMusicBtn');
+
+      function initAudio() {
+        if (!rhSynth && window.Tone) {
+          const reverb = new Tone.Reverb({ decay: 4.2, wet: 0.42 }).toDestination();
+          const lowpass = new Tone.Filter(1450, 'lowpass').connect(reverb);
+
+          rhSynth = new Tone.PolySynth(Tone.AMSynth, {
+            harmonicity: 2,
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.015, decay: 0.9, sustain: 0.22, release: 1.8 },
+            modulation: { type: 'triangle' },
+            modulationEnvelope: { attack: 0.01, decay: 0.4, sustain: 0.1, release: 0.8 }
+          }).connect(lowpass);
+          rhSynth.volume.value = -9;
+
+          lhSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.025, decay: 1.1, sustain: 0.28, release: 2.0 }
+          }).connect(lowpass);
+          lhSynth.volume.value = -13;
+        }
+      }
+
+      function playStep() {
+        if (!isPlaying || !rhSynth) return;
+        const piece = classicalPieces[currentTrackIdx];
+        const [rh, lh, durSec, vel] = piece.events[noteStep % piece.events.length];
+        const now = Tone.now();
+        if (rh.length) rhSynth.triggerAttackRelease(rh, durSec * 1.1, now, vel);
+        if (lh.length) lhSynth.triggerAttackRelease(lh, durSec * 1.25, now, vel * 0.72);
+        noteStep++;
+        seqTimer = setTimeout(playStep, durSec * 1000);
+      }
+
+      async function startMusic() {
+        if (window.Tone) await Tone.start();
+        initAudio();
+        isPlaying = true;
+        musicTrackLabel.textContent = classicalPieces[currentTrackIdx].name;
+        document.getElementById('musicIcon').setAttribute('data-lucide', 'pause');
+        if (window.lucide) lucide.createIcons();
+        clearTimeout(seqTimer);
+        playStep();
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        clearTimeout(seqTimer);
+        document.getElementById('musicIcon').setAttribute('data-lucide', 'play');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      musicToggleBtn.addEventListener('click', () => isPlaying ? stopMusic() : startMusic());
+      heroStartMusicBtn.addEventListener('click', () => startMusic());
+      musicNextBtn.addEventListener('click', () => {
+        currentTrackIdx = (currentTrackIdx + 1) % classicalPieces.length;
+        noteStep = 0;
+        musicTrackLabel.textContent = classicalPieces[currentTrackIdx].name;
+        if (isPlaying) { clearTimeout(seqTimer); playStep(); }
+      });
+
+      // 4. Timers
+      function updateTimers() {
+        const now = new Date();
+        document.getElementById('osClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const metDate = new Date(2026, 2, 16, 0, 0, 0);
+        const togDiff = Math.max(0, now - metDate);
+        document.getElementById('togD').textContent = Math.floor(togDiff / 86400000);
+        document.getElementById('togH').textContent = Math.floor((togDiff % 86400000) / 3600000);
+        document.getElementById('togM').textContent = Math.floor((togDiff % 3600000) / 60000);
+        document.getElementById('togS').textContent = Math.floor((togDiff % 60000) / 1000);
+
+        const birth = new Date(2009, 11, 17, 0, 0, 0);
+        let years = now.getFullYear() - birth.getFullYear();
+        let months = now.getMonth() - birth.getMonth();
+        let days = now.getDate() - birth.getDate();
+        if (days < 0) {
+          months--;
+          const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+          days += prevMonth.getDate();
+        }
+        if (months < 0) { years--; months += 12; }
+        document.getElementById('ageY').textContent = years;
+        document.getElementById('ageM').textContent = months;
+        document.getElementById('ageD').textContent = days;
+        document.getElementById('ageSec').textContent = now.getSeconds();
+
+        let nextBday = new Date(now.getFullYear(), 11, 17, 0, 0, 0);
+        if (now >= nextBday) nextBday = new Date(now.getFullYear() + 1, 11, 17, 0, 0, 0);
+        const diff = nextBday - now;
+        document.getElementById('bdayD').textContent = Math.floor(diff / 86400000);
+        document.getElementById('bdayH').textContent = Math.floor((diff % 86400000) / 3600000);
+        document.getElementById('bdayMin').textContent = Math.floor((diff % 3600000) / 60000);
+        document.getElementById('bdaySec').textContent = Math.floor((diff % 60000) / 1000);
+      }
+      setInterval(updateTimers, 1000);
+      updateTimers();
+
+      // 5. App Filter & EN / FR Switcher
+      const dockBtns = document.querySelectorAll('.os-dock-item');
+      const appSections = document.querySelectorAll('.app-section');
+      dockBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-app-filter');
+          dockBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-app-filter') === target));
+          appSections.forEach(sec => {
+            if (target === 'all' || sec.id === target) sec.classList.remove('hidden');
+            else sec.classList.add('hidden');
+          });
+          if (target !== 'all') document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      const i18nDict = {
+        en: {
+          nav_all: 'All Apps',
+          hero_title: 'For Tabarak: A Place to Breathe, Smile, and Unwind',
+          hero_subtitle: 'Built with calm piano music, Amr Diab & Tamer Ashour moods, English poetry, minimalist art, and a small reminder that you never have to carry a bad day alone.',
+          btn_play_piano: 'Play Classical Piano', btn_mood_reset: 'Mood Reset & Truce',
+          together_label: 'Time Since We Met (16.03.2026)', age_label: 'Live Age (Since Dec 17, 2009)', bday_label: 'Birthday Countdown (Dec 17)',
+          unit_years: 'Years', unit_months: 'Months', unit_days: 'Days', unit_hours: 'Hours', unit_mins: 'Mins', unit_secs: 'Secs',
+          app1_sub: 'Let go of what\'s bothering you, peace offering, and system stats',
+          worry_title: 'Leave Whatever Upset You Here', worry_desc: 'If anything today drained your energy or made you upset, type it below and release it.', worry_btn: 'Release & Reset',
+          truce_title: 'Official Truce & Peace Offering', truce_desc: 'If I ever added to your stress even a little bit, I\'m genuinely sorry. Are we cool?', truce_yes: 'Okay, truce', truce_no: 'I need a little more convincing',
+          meter_title: 'Aura & Charm Meter', meter_btn: 'Scan Vibe',
+          quiz_title: 'Quick Check: Is This Really Tabarak?', quiz_q: 'Pick what fits your mood right now:',
+          app2_sub: 'Amr Diab, Tamer Ashour, classic tracks, and random plans for today',
+          click_next: 'Click for next',
+          picker_title: 'What Should We Do Today?', picker_desc: 'Click to pick a chill activity to reset your mood', picker_btn: 'Pick Random Plan',
+          app3_sub: 'English verse, classic songs, minimalist prints, and a letter about you',
+          app4_sub: 'Interactive star map, cinema feature, and 30 languages',
+          app5_sub: 'Encouraging envelopes, personal note, forbidden button, and mini-games'
+        },
+        fr: {
+          nav_all: 'Tout',
+          hero_title: 'Pour Tabarak : Un Espace pour Respirer et Sourire',
+          hero_subtitle: 'Musique classique apaisante, ambiance Amr Diab & Tamer Ashour, poésie anglaise, art minimaliste et un petit rappel que les jours gris passent toujours.',
+          btn_play_piano: 'Écouter le Piano', btn_mood_reset: 'Pause & Sérénité',
+          together_label: 'Depuis Notre Rencontre (16.03.2026)', age_label: 'Âge en Direct (Depuis le 17 Déc 2009)', bday_label: 'Compte à Rebours (17 Déc)',
+          unit_years: 'Ans', unit_months: 'Mois', unit_days: 'Jours', unit_hours: 'Heures', unit_mins: 'Min', unit_secs: 'Sec',
+          app1_sub: 'Lâcher prise, trêve amicale et statistiques',
+          worry_title: 'Dépose Ici Ce Qui T\'a Contrariée', worry_desc: 'Si quelque chose t\'a pesé aujourd\'hui, écris-le ci-dessous et laisse-le partir.', worry_btn: 'Relâcher',
+          truce_title: 'Trêve Officielle', truce_desc: 'Si j\'ai ajouté du stress à ta journée, je suis vraiment désolé. On fait la paix ?', truce_yes: 'D\'accord, trêve', truce_no: 'Encore un petit effort',
+          meter_title: 'Mesure d\'Aura', meter_btn: 'Analyser',
+          quiz_title: 'Vérification : Est-ce Vraiment Tabarak ?', quiz_q: 'Choisis ton ambiance du moment :',
+          app2_sub: 'Amr Diab, Tamer Ashour et idées pour aujourd\'hui',
+          click_next: 'Suivant',
+          picker_title: 'Que Faisons-Nous Aujourd\'hui ?', picker_desc: 'Clique pour choisir une activité détendue', picker_btn: 'Choisir au Hasard',
+          app3_sub: 'Poésie anglaise, gravures minimalistes et une lettre pour toi',
+          app4_sub: 'Carte des étoiles, cinéma et 30 langues',
+          app5_sub: 'Enveloppes, message personnel et mini-jeux'
+        }
+      };
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lang = btn.getAttribute('data-lang');
+          const pack = i18nDict[lang];
+          if (!pack) return;
+          document.documentElement.lang = lang;
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.toggle('bg-white', b === btn);
+            b.classList.toggle('text-[#7C1D42]', b === btn);
+            b.classList.toggle('shadow-sm', b === btn);
+          });
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (pack[key]) el.textContent = pack[key];
+          });
+        });
+      });
+
+      // 6. App 1
+      document.getElementById('releaseWorryBtn').addEventListener('click', () => {
+        document.getElementById('worryInput').value = '';
+        document.getElementById('worryFeedback').classList.remove('hidden');
+        if (window.confetti) confetti({ particleCount: 30, spread: 45, origin: { y: 0.7 }, colors: ['#B88B68', '#FFFFFF'] });
+      });
+
+      document.getElementById('truceYesBtn').addEventListener('click', () => {
+        const box = document.getElementById('truceResult');
+        box.textContent = 'Truce accepted. I really value our time talking, and I never want you upset.';
+        box.classList.remove('hidden');
+      });
+      document.getElementById('truceMaybeBtn').addEventListener('click', () => {
+        const box = document.getElementById('truceResult');
+        box.textContent = 'Fair enough — take your time. Just know I\'m still on your side and not going anywhere.';
+        box.classList.remove('hidden');
+      });
+
+      document.getElementById('measureBeautyBtn').addEventListener('click', () => {
+        const card = document.getElementById('beautyMeterCard');
+        const label = document.getElementById('beautyPercentLabel');
+        const err = document.getElementById('beautyErrorBox');
+        const crack = document.getElementById('beautyCrackLayer');
+        err.classList.add('hidden');
+        crack.classList.add('hidden');
+        let pct = 100;
+        const timer = setInterval(() => {
+          pct += 45;
+          label.textContent = pct + '%';
+          if (pct >= 460) {
+            clearInterval(timer);
+            label.textContent = 'OVERFLOW';
+            card.classList.add('shake-glitch');
+            crack.classList.remove('hidden');
+            err.classList.remove('hidden');
+            setTimeout(() => card.classList.remove('shake-glitch'), 500);
+          }
+        }, 90);
+      });
+
+      document.querySelectorAll('.quiz-tabarak-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('tabarakQuizRes').classList.remove('hidden');
+        });
+      });
+
+      // 7. App 2
+      const amrList = [
+        { n: '"Tamally Maak — The kind of track that makes a quiet drive feel cinematic."', t: 'Tamally Maak' },
+        { n: '"Nour El Ein — Classic energy that never ages, no matter how many times you replay it."', t: 'Nour El Ein' },
+        { n: '"Youm Talat — Effortless, warm, and impossible not to smile to."', t: 'Youm Talat' },
+        { n: '"Qusad Einy — Smooth, timeless, and always hits the right mood."', t: 'Qusad Einy' }
+      ];
+      let amrI = 0;
+      document.getElementById('amrBox').addEventListener('click', () => {
+        amrI = (amrI + 1) % amrList.length;
+        document.getElementById('amrNote').textContent = amrList[amrI].n;
+        document.getElementById('amrTrack').textContent = amrList[amrI].t;
+      });
+
+      const tamerList = [
+        { n: '"For the nights when you just want honest music and zero fake energy."', t: 'Haygeely Mawgoo3' },
+        { n: '"Teegy Netrahn — When a song says the exact things people usually keep quiet."', t: 'Teegy Netrahn' },
+        { n: '"Khallini F Hodnak — Warm, grounded, and made for late-night headphones."', t: 'Khallini F Hodnak' },
+        { n: '"Bahebik — Simple, sincere, and straight to the point."', t: 'Bahebik' }
+      ];
+      let tamerI = 0;
+      document.getElementById('tamerBox').addEventListener('click', () => {
+        tamerI = (tamerI + 1) % tamerList.length;
+        document.getElementById('tamerNote').textContent = tamerList[tamerI].n;
+        document.getElementById('tamerTrack').textContent = tamerList[tamerI].t;
+      });
+
+      const activities = [
+        { text: 'Put on Amr Diab or Tamer Ashour, grab a warm drink, and ignore the world for 30 minutes', tag: 'MUSIC RESET' },
+        { text: 'Talk about anything random — no heavy topics, just good laughs', tag: 'CHILL TALK' },
+        { text: 'Sketch or create something small just for yourself today', tag: 'ARTIST MODE' },
+        { text: 'Watch a comfort movie or series episode with zero guilt', tag: 'CINEMA' },
+        { text: 'Take a quiet evening walk and clear your head', tag: 'FRESH AIR' }
+      ];
+      let actI = 0;
+      document.getElementById('pickActivityBtn').addEventListener('click', () => {
+        actI = (actI + 1 + Math.floor(Math.random() * (activities.length - 1))) % activities.length;
+        document.getElementById('activityText').textContent = activities[actI].text;
+        document.getElementById('activityTag').textContent = activities[actI].tag;
+      });
+
+      // 8. App 3
+      const enPoems = [
+        { q: '"She walks in beauty, like the night / Of cloudless climes and starry skies."', a: 'Lord Byron' },
+        { q: '"A thing of beauty is a joy for ever: its loveliness increases."', a: 'John Keats' },
+        { q: '"If I had a flower for every time I thought of you, I could walk through my garden forever."', a: 'Alfred, Lord Tennyson' },
+        { q: '"I carry your heart with me (I carry it in my heart)."', a: 'E. E. Cummings' },
+        { q: '"Even after all this time, the sun never says to the earth, You owe me."', a: 'Hafiz (English translation)' }
+      ];
+      let enI = 0;
+      document.getElementById('englishPoemBox').addEventListener('click', () => {
+        enI = (enI + 1) % enPoems.length;
+        document.getElementById('englishQuote').textContent = enPoems[enI].q;
+        document.getElementById('englishAuthor').textContent = enPoems[enI].a;
+      });
+
+      const classicSongs = [
+        { l: '"Fly me to the moon, let me play among the stars."', s: 'Frank Sinatra — Fly Me to the Moon' },
+        { l: '"L is for the way you look at me, O is for the only one I see."', s: 'Nat King Cole — L-O-V-E' },
+        { l: '"What a wonderful world when the right people are around."', s: 'Louis Armstrong — What a Wonderful World' },
+        { l: '"Something in the way she moves attracts me like no other."', s: 'The Beatles — Something' }
+      ];
+      let csI = 0;
+      document.getElementById('classicSongBox').addEventListener('click', () => {
+        csI = (csI + 1) % classicSongs.length;
+        document.getElementById('classicLyric').textContent = classicSongs[csI].l;
+        document.getElementById('classicSongTitle').textContent = classicSongs[csI].s;
+      });
+
+      const artPrints = [
+        {
+          title: 'I. December Light',
+          en: '"Some people make an ordinary day feel like a gallery worth walking through twice."',
+          fr: '« Certaines personnes transforment un jour ordinaire en une œuvre d\'art. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-36 h-36" fill="none" stroke="#7C1D42" stroke-width="1.6"><circle cx="80" cy="70" r="34" fill="rgba(184,139,104,0.22)" stroke="none"/><path d="M80 42c12 0 22 10 22 22s-10 22-22 22-22-10-22-22c0-8 5-15 12-19"/><path d="M80 86v46M80 110c-14 0-22-8-24-16M80 118c14 0 22-8 24-16" stroke-linecap="round"/></svg>`
+        },
+        {
+          title: 'II. Quiet Horizon',
+          en: '"Bad days are temporary weather; you are still the whole sky."',
+          fr: '« Les mauvais jours ne sont que des nuages ; tu restes tout le ciel. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-36 h-36" fill="none" stroke="#8E214B" stroke-width="1.6"><path d="M24 108c22-10 42 8 64 0s34-10 48 0" stroke-linecap="round"/><circle cx="80" cy="64" r="22" fill="rgba(235,206,218,0.55)"/><path d="M36 124h88" stroke-linecap="round" stroke="#B88B68"/></svg>`
+        },
+        {
+          title: 'III. Nocturne',
+          en: '"Calm piano, warm light, and zero pressure — take the night at your own pace."',
+          fr: '« Piano calme, lumière douce et aucune pression — prends ton temps. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-36 h-36" fill="none" stroke="#631333" stroke-width="1.6"><rect x="40" y="28" width="80" height="104" rx="40" fill="rgba(244,230,236,0.55)"/><path d="M92 52a20 20 0 1 0 16 28 16 16 0 1 1-16-28z" fill="#8E214B" stroke="none"/></svg>`
+        }
+      ];
+      function renderArtPrint(idx) {
+        const p = artPrints[idx];
+        document.getElementById('artCanvasFrame').innerHTML = p.svg;
+        document.getElementById('artTitle').textContent = p.title;
+        document.getElementById('artPoemEn').textContent = p.en;
+        document.getElementById('artPoemFr').textContent = p.fr;
+      }
+      renderArtPrint(0);
+      document.querySelectorAll('.art-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-art'), 10);
+          document.querySelectorAll('.art-tab-btn').forEach(b => {
+            b.classList.toggle('btn-rose', b === btn);
+            b.classList.toggle('btn-pearl', b !== btn);
+          });
+          renderArtPrint(i);
+        });
+      });
+
+      // 9. Star Map & 30 Languages
+      const starCanvas = document.getElementById('starMapCanvas');
+      const starCtx = starCanvas.getContext('2d');
+      const specialStars = [
+        { rx: 0.2, ry: 0.35, label: 'Star of Laughter', desc: 'Star of Laughter: Proof that your laugh fixes the whole mood.' },
+        { rx: 0.38, ry: 0.25, label: 'Star of Art', desc: 'Star of Art: For the artist who notices beauty in small details.' },
+        { rx: 0.5, ry: 0.5, label: 'Star of Tabarak', desc: 'Star of Tabarak: The brightest point in this whole constellation.' },
+        { rx: 0.66, ry: 0.3, label: 'Star of Calm', desc: 'Star of Calm: A reminder to breathe and let heavy days pass.' },
+        { rx: 0.8, ry: 0.45, label: 'Star of Warmth', desc: 'Star of Warmth: Because talking to you genuinely makes my day better.' }
+      ];
+      const bgStars = Array.from({ length: 85 }, () => ({
+        rx: Math.random(), ry: Math.random(), r: 0.8 + Math.random() * 1.5, phase: Math.random() * Math.PI * 2
+      }));
+      function resizeStarMap() {
+        starCanvas.width = starCanvas.clientWidth;
+        starCanvas.height = starCanvas.clientHeight;
+      }
+      window.addEventListener('resize', resizeStarMap);
+      resizeStarMap();
+
+      function drawStars(t) {
+        const w = starCanvas.width, h = starCanvas.height;
+        starCtx.clearRect(0, 0, w, h);
+        bgStars.forEach(s => {
+          const alpha = 0.3 + 0.5 * Math.sin(t * 0.002 + s.phase);
+          starCtx.beginPath();
+          starCtx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+          starCtx.fillStyle = `rgba(247, 232, 238, ${alpha})`;
+          starCtx.fill();
+        });
+        starCtx.beginPath();
+        starCtx.strokeStyle = 'rgba(230, 199, 168, 0.35)';
+        starCtx.lineWidth = 1.2;
+        specialStars.forEach((st, idx) => {
+          const x = st.rx * w, y = st.ry * h;
+          if (idx === 0) starCtx.moveTo(x, y);
+          else starCtx.lineTo(x, y);
+        });
+        starCtx.stroke();
+        specialStars.forEach(st => {
+          const x = st.rx * w, y = st.ry * h;
+          const glow = starCtx.createRadialGradient(x, y, 1, x, y, 18);
+          glow.addColorStop(0, 'rgba(230, 199, 168, 0.95)');
+          glow.addColorStop(1, 'rgba(230, 199, 168, 0)');
+          starCtx.fillStyle = glow;
+          starCtx.beginPath();
+          starCtx.arc(x, y, 18, 0, Math.PI * 2);
+          starCtx.fill();
+          starCtx.beginPath();
+          starCtx.arc(x, y, 4.5, 0, Math.PI * 2);
+          starCtx.fillStyle = '#FFFFFF';
+          starCtx.fill();
+          starCtx.fillStyle = '#F3E2D4';
+          starCtx.font = '600 11px Plus Jakarta Sans, sans-serif';
+          starCtx.textAlign = 'center';
+          starCtx.fillText(st.label, x, y + 22);
+        });
+        requestAnimationFrame(drawStars);
+      }
+      requestAnimationFrame(drawStars);
+
+      starCanvas.addEventListener('click', (e) => {
+        const rect = starCanvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        for (const st of specialStars) {
+          const sx = st.rx * starCanvas.width;
+          const sy = st.ry * starCanvas.height;
+          if (Math.hypot(cx - sx, cy - sy) < 32) {
+            document.getElementById('starTraitBox').textContent = st.desc;
+            break;
+          }
+        }
+      });
+
+      const thirtyLanguages = [
+        ['English', 'You are extraordinary'],
+        ['Français', 'Tu es extraordinaire'],
+        ['Español', 'Eres extraordinaria'],
+        ['Italiano', 'Sei straordinaria'],
+        ['Deutsch', 'Du bist außergewöhnlich'],
+        ['Português', 'Você é extraordinária'],
+        ['Türkçe', 'Sen olağanüstüsün'],
+        ['日本語 (Japanese)', 'あなたは本当に素晴らしい人です'],
+        ['한국어 (Korean)', '당신은 정말 특별한 사람입니다'],
+        ['中文 (Chinese)', '你非常特别'],
+        ['हिन्दी (Hindi)', 'तुम बेहद खास हो'],
+        ['فارسی (Persian)', 'تو فوق‌العاده هستی'],
+        ['Русский', 'Ты необыкновенная'],
+        ['Ελληνικά', 'Είσαι ξεχωριστή'],
+        ['Nederlands', 'Je bent buitengewoon'],
+        ['Svenska', 'Du är fantastisk'],
+        ['Norsk', 'Du er fantastisk'],
+        ['Suomi', 'Olet poikkeuksellinen'],
+        ['Polski', 'Jesteś wyjątkowa'],
+        ['Bahasa Indonesia', 'Kamu luar biasa'],
+        ['Bahasa Melayu', 'Awak sangat istimewa'],
+        ['Kiswahili', 'Wewe ni wa kipekee'],
+        ['ภาษาไทย (Thai)', 'คุณยอดเยี่ยมมาก'],
+        ['Tiếng Việt', 'Bạn thật phi thường'],
+        ['Latina', 'Tu es extraordinaria'],
+        ['Gaeilge', 'Tá tú iontach'],
+        ['Català', 'Ets extraordinària'],
+        ['Română', 'Ești extraordinară'],
+        ['Čeština', 'Jsi výjimečná'],
+        ['Dansk', 'Du er fantastisk']
+      ];
+
+      const langGrid = document.getElementById('thirtyLangGrid');
+      function renderLanguages(filter = '') {
+        langGrid.innerHTML = '';
+        thirtyLanguages
+          .filter(([l, t]) => l.toLowerCase().includes(filter) || t.toLowerCase().includes(filter))
+          .forEach(([lang, text], i) => {
+            const div = document.createElement('div');
+            div.className = 'os-card p-3.5 text-start';
+            div.innerHTML = `<div class="text-[11px] font-bold text-[#9A6E50] mb-1">${i + 1}. ${lang}</div><div class="text-xs font-semibold text-[#1E1218]">${text}</div>`;
+            langGrid.appendChild(div);
+          });
+      }
+      renderLanguages();
+      document.getElementById('langSearchInput').addEventListener('input', (e) => {
+        renderLanguages(e.target.value.trim().toLowerCase());
+      });
+
+      // 10. Envelopes, Forbidden Button, Mini-Games
+      const envelopeMessages = [
+        'Whatever stressed you out recently does not define you. Take a breath—you\'re stronger than a bad week.',
+        'Talking to you is genuinely one of the best parts of my day. Don\'t disappear.',
+        'You\'re an artist, Tabarak—even your quietest moments have something special about them.',
+        'If today felt heavy, let this be your sign to go easy on yourself tonight.'
+      ];
+      let envIdx = -1;
+      document.getElementById('openEnvelopeBtn').addEventListener('click', () => {
+        envIdx = (envIdx + 1) % envelopeMessages.length;
+        document.getElementById('envelopePaper').textContent = `"${envelopeMessages[envIdx]}"`;
+      });
+
+      document.getElementById('forbiddenBtn').addEventListener('click', () => {
+        document.getElementById('forbiddenMsg').classList.remove('hidden');
+      });
+
+      const gifts = [
+        'A calm evening with your favorite Amr Diab playlist and zero overthinking.',
+        'A reminder that your birthday (Dec 17) is here—and you deserve a genuinely great year ahead.',
+        'An open invitation to vent anytime you\'re upset, with zero judgment.'
+      ];
+      document.querySelectorAll('.gift-box-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-gift'), 10);
+          document.getElementById('giftMessageBox').textContent = gifts[i];
+        });
+      });
+
+      document.querySelectorAll('.beauty-guess-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const choice = btn.getAttribute('data-beauty-choice');
+          const res = document.getElementById('beautyGuessResult');
+          if (choice === 'tabarak') {
+            res.textContent = '100% Correct: Tabarak wins every single time.';
+            if (window.confetti) confetti({ particleCount: 45, spread: 50, origin: { y: 0.7 } });
+          } else {
+            res.textContent = 'Nope — bad moods don\'t stand a chance against Tabarak.';
+          }
+        });
+      });
+
+      const hCanvas = document.getElementById('heartsGameCanvas');
+      const hCtx = hCanvas.getContext('2d');
+      let gameStars = [];
+      let heartScore = 0;
+      let gameActive = false;
+      let gameRaf = null;
+
+      function resizeHeartCanvas() {
+        hCanvas.width = hCanvas.clientWidth;
+        hCanvas.height = hCanvas.clientHeight;
+      }
+      window.addEventListener('resize', resizeHeartCanvas);
+      resizeHeartCanvas();
+
+      function drawStarShape(ctx, x, y, r, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          ctx.lineTo(0, -r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.rotate(Math.PI / 2);
+        }
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function spawnStar() {
+        gameStars.push({
+          x: 24 + Math.random() * Math.max(40, hCanvas.width - 48),
+          y: hCanvas.height + 20,
+          vy: 1.2 + Math.random() * 1.5,
+          size: 14 + Math.random() * 10,
+          color: Math.random() > 0.5 ? '#8E214B' : '#B88B68'
+        });
+      }
+
+      function loopStarsGame() {
+        if (!gameActive) return;
+        hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+        if (Math.random() < 0.05 && gameStars.length < 10) spawnStar();
+        gameStars = gameStars.filter(h => h.y > -30);
+        gameStars.forEach(h => {
+          h.y -= h.vy;
+          drawStarShape(hCtx, h.x, h.y, h.size, h.color);
+        });
+        gameRaf = requestAnimationFrame(loopStarsGame);
+      }
+
+      document.getElementById('startHeartsGameBtn').addEventListener('click', () => {
+        cancelAnimationFrame(gameRaf);
+        heartScore = 0;
+        document.getElementById('heartScore').textContent = '0';
+        gameStars = [];
+        gameActive = true;
+        spawnStar();
+        spawnStar();
+        loopStarsGame();
+      });
+
+      hCanvas.addEventListener('click', (e) => {
+        if (!gameActive) return;
+        const rect = hCanvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        for (let i = gameStars.length - 1; i >= 0; i--) {
+          const h = gameStars[i];
+          if (Math.hypot(cx - h.x, cy - h.y) < h.size + 12) {
+            gameStars.splice(i, 1);
+            heartScore++;
+            document.getElementById('heartScore').textContent = heartScore;
+            if (rhSynth && window.Tone) rhSynth.triggerAttackRelease('C6', '16n');
+            break;
+          }
+        }
+      });
+
+      // 11. Secrets & Final Surprise (Single occurrence of the Arabic Poem)
+      let nameClicks = 0;
+      document.getElementById('secretNameBtn').addEventListener('click', () => {
+        nameClicks++;
+        if (nameClicks >= 7) {
+          nameClicks = 0;
+          document.getElementById('secret7Modal').classList.remove('hidden');
+        }
+      });
+      document.getElementById('closeSecret7Btn').addEventListener('click', () => {
+        document.getElementById('secret7Modal').classList.add('hidden');
+      });
+
+      let idleTimer = null;
+      function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          document.getElementById('idleRoseModal').classList.remove('hidden');
+        }, 30000);
+      }
+      ['mousemove', 'keydown', 'click', 'touchstart'].forEach(ev => {
+        document.addEventListener(ev, resetIdleTimer, { passive: true });
+      });
+      resetIdleTimer();
+      document.getElementById('closeIdleRoseBtn').addEventListener('click', () => {
+        document.getElementById('idleRoseModal').classList.add('hidden');
+        resetIdleTimer();
+      });
+
+      const fullArabicPoem = `ضحكتِك فضيحة للنُبل… فضيحة للملائكة في الطُهر
+فيها ذكاء العاصي، ورهبة الطاهر لما يشوف النور
+عيونِك فيها وطن بيتكسف من زحام النور
+وجمالك مش حُسن… ده استدراك على فكرة الجمهور
+
+بدأت أكتب من سنين و شوية
+قبل ما وصفك يبقى موضة
+كنت بكتب من غير عنوان
+و من غير وعد ولا عِهد ولا نومه
+
+قفلت باب الأوضة يومها
+عشان أسمع قلبي بوضوح
+لقيته بينادي عليكي
+زي طفل بيعيط من الشوق و الجروح
+
+حاولت أبروز صورتي ف عينيّا
+بس كانت ناقصاكي
+و بعد سنين كتير، لقيت
+كل حاجة حلوة فيّ فيها حتة من ملامحك يا ملاكي
+
+دلوقتي أنا مش محبوس
+أنا ساكن في برواز غيبتك
+بس الغريبة إن كل مرة أشوفك ف خيالي
+البرواز بيبتسم ف وش صورتك
+
+الإنسان لما يحب بصدق
+بيبقى طفل ف حضن الأمان
+بيخاف يفارق، بيخاف يجرّح
+بس يهون عليه العالم علشان
+
+زمن الكدب رواية عظيمة
+بس صدقك سطر واحد كفاني
+زمن الحب فيلم ف سيما
+بس عيونِك هي الشاشة اللي سحراني
+
+أنا ممكن أثبتلك حبي
+لا بآية ولا ببرهان
+كفاية إنك تبصي ف عيني
+هتعرفي إن الحب دا إيمان
+
+بحاول علشانِك… والمحاولة فعلٌ ناقص الدلالة
+لأن الوصول ليكي دايمًا سابق اللغة والحالة
+بتغيّر، بس التغيّر عندي مش انقلاب شكلي
+ده إعادة ترتيب الخسارة جوّه المعادلة
+
+بضعف بحنانك… والضعف هنا موقف فلسفي
+زي صلابة تصرخ وتلين قدام سرّ إنساني
+وأغرز في أرضه اسمي… يمكن الجذر يفهم قصدي
+إن الحلم لو ما تعبش… يبقى مجرّد وهَمٍ بدون معاني
+
+الوصول للمستحيل صعب… بس الصعب دا اختصاصي
+أنا ما صدّقتش السهل، ولا راهنت يومًا على القاضي
+بنيتي الهوس في عقلي… زي مقاول ف خرابة
+بس المشروع روح، والمدة عمر، والتكلفة هنا ماضي`;
+
+      let poemTimer = null;
+      document.getElementById('lastSurpriseBtn').addEventListener('click', () => {
+        const modal = document.getElementById('lastSurpriseModal');
+        const container = document.getElementById('gradualPoemContainer');
+        modal.classList.remove('hidden');
+        container.innerHTML = '';
+        if (!isPlaying) startMusic();
+
+        const lines = fullArabicPoem.split('\n');
+        const spans = [];
+        lines.forEach(line => {
+          const lineDiv = document.createElement('div');
+          lineDiv.className = 'mb-1.5 min-h-[12px]';
+          if (line.trim()) {
+            line.split(' ').forEach(word => {
+              const wSpan = document.createElement('span');
+              wSpan.className = 'poem-word';
+              wSpan.textContent = word;
+              lineDiv.appendChild(wSpan);
+              spans.push(wSpan);
+            });
+          }
+          container.appendChild(lineDiv);
+        });
+
+        clearInterval(poemTimer);
+        let idx = 0;
+        poemTimer = setInterval(() => {
+          if (idx >= spans.length) {
+            clearInterval(poemTimer);
+            return;
+          }
+          spans[idx].classList.add('visible');
+          idx++;
+        }, 120);
+      });
+
+      document.getElementById('closeLastSurpriseBtn').addEventListener('click', () => {
+        clearInterval(poemTimer);
+        document.getElementById('lastSurpriseModal').classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
